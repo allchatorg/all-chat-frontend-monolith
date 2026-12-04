@@ -95,6 +95,7 @@ export const TopReactedMessagesSection: React.FC<{showHeader?: boolean}> = ({sho
                                 <SelectItem value={TopReactedPeriodEnum.THIS_MONTH}>This month</SelectItem>
                                 <SelectItem value={TopReactedPeriodEnum.THIS_WEEK}>This week</SelectItem>
                                 <SelectItem value={TopReactedPeriodEnum.TODAY}>Today</SelectItem>
+                                <SelectItem value={TopReactedPeriodEnum.THIS_HOUR}>This hour</SelectItem>
                             </SelectContent>
                         </Select>
                     </div>

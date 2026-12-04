@@ -4,4 +4,5 @@ export enum TopReactedPeriodEnum {
     THIS_MONTH = "THIS_MONTH",
     THIS_WEEK = "THIS_WEEK",
     TODAY = "TODAY",
+    THIS_HOUR = "THIS_HOUR",
 }
