@@ -10,7 +10,7 @@ import {UserAdminView} from "@/models/UserAdminView";
 import {SearchAuditLogsRequest} from "@/models/SearchAuditLogsRequest";
 import {AuditLogUnion} from "@/models/AuditLog";
 import {RoomPromotionsSummary} from "@/models/RoomPromotionsSummary";
-import {SiteStatistics, SiteTrends, TrendPeriod} from "@/models/SiteStatistics";
+import {SiteStatistics, SiteTrends, TrendQuery} from "@/models/SiteStatistics";
 
 const ADMIN_PATH = '/admin';
 
@@ -101,7 +101,7 @@ export const getSiteStatistics = async (): Promise<SiteStatistics> => {
     return res.data;
 };
 
-export const getSiteTrends = async (period: TrendPeriod): Promise<SiteTrends> => {
-    const res = await api.get<SiteTrends>(`${ADMIN_PATH}/statistics/trends`, {params: {period}});
+export const getSiteTrends = async (query: TrendQuery): Promise<SiteTrends> => {
+    const res = await api.get<SiteTrends>(`${ADMIN_PATH}/statistics/trends`, {params: query});
     return res.data;
 };
