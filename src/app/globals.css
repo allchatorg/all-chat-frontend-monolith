@@ -38,6 +38,7 @@
   --color-chart-3: hsl(var(--chart-3));
   --color-chart-4: hsl(var(--chart-4));
   --color-chart-5: hsl(var(--chart-5));
+  --color-chart-6: hsl(var(--chart-6));
 
   --color-brand: hsl(var(--brand));
 
@@ -181,6 +182,7 @@ html, body {
         --chart-3: 197 37% 24%;
         --chart-4: 43 74% 66%;
         --chart-5: 27 87% 67%;
+        --chart-6: 262 52% 55%;
         --radius: 0.5rem;
         /* Ads portal tokens (merged monolith) */
         --brand: 213 100% 94%;
@@ -264,6 +266,7 @@ html, body {
         --chart-3: 30 80% 55%;
         --chart-4: 280 65% 60%;
         --chart-5: 340 75% 55%;
+        --chart-6: 199 89% 60%;
         /* Ads portal tokens (merged monolith) */
         --brand: 217 32.6% 17.5%;
         --sidebar: 240 5.9% 10%;

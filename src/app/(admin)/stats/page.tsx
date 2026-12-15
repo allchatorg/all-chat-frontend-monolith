@@ -1,7 +1,7 @@
 'use client'
 
 import React, {useCallback, useEffect, useState} from 'react';
-import {Activity, Ban, BarChart3, Hash, MessageSquare, MessagesSquare, RefreshCw, Upload, UserPlus, Wifi} from "lucide-react";
+import {Activity, Ban, BarChart3, Eye, Hash, MessageSquare, MessagesSquare, RefreshCw, Upload, UserPlus, Users, Wifi} from "lucide-react";
 import {AdminPageHeader} from "@/components/AdminPageHeader";
 import {Button} from "@/components/ui/button";
 import {Card, CardContent} from "@/components/ui/card";
@@ -16,6 +16,8 @@ import {TrendsSection} from "@/app/(admin)/stats/components/TrendsSection";
 const REFRESH_INTERVAL_MS = 30_000;
 
 const count = (value: number) => value.toLocaleString();
+const formatDay = (value: string) =>
+    new Date(value).toLocaleDateString("en-US", {month: "short", day: "numeric", year: "numeric"});
 
 export default function Stats() {
     const [stats, setStats] = useState<SiteStatistics | null>(null);
@@ -72,30 +74,46 @@ export default function Stats() {
                     </CardContent>
                 </Card>
             ) : (
-                <div className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
-                    {!stats ? Array.from({length: 8}, (_, index) => (
-                        <Skeleton key={index} className="h-32 rounded-xl"/>
-                    )) : (
-                        <>
-                            <StatCard title="Online now" icon={Wifi} value={count(stats.presence.online)}
-                                      description="Users with the site open"/>
-                            <StatCard title="Active now" icon={Activity} value={count(stats.presence.active)}
-                                      description="Viewing a public room in the last 45 seconds"/>
-                            <StatCard title="Messages (24h)" icon={MessageSquare} value={count(stats.messages.last24h)}
-                                      description="Sent in the last 24 hours"/>
-                            <StatCard title="Total messages" icon={MessagesSquare} value={count(stats.messages.total)}
-                                      description="All time, including deleted"/>
-                            <StatCard title="Uploaded" icon={Upload} value={formatFileSize(stats.uploads.totalBytes)}
-                                      description={`+${formatFileSize(stats.uploads.last24hBytes)} in 24h · ${formatFileSize(stats.uploads.storedBytes)} stored in ${count(stats.uploads.storedFiles)} files`}/>
-                            <StatCard title="Rooms" icon={Hash} value={count(stats.rooms.publicRooms)}
-                                      description={`+${count(stats.rooms.last24h)} in 24h · ${count(stats.rooms.privateChats)} private chats`}/>
-                            <StatCard title="Accounts" icon={UserPlus} value={count(stats.accounts.total)}
-                                      description={`+${count(stats.accounts.last24h)} in 24h · ${count(stats.accounts.registered)} registered · ${count(stats.accounts.guests)} guests`}/>
-                            <StatCard title="Banned users" icon={Ban} value={count(stats.bans.bannedUsers)}
-                                      description={`${count(stats.bans.issuedLast24h)} bans issued in 24h`}/>
-                        </>
-                    )}
-                </div>
+                <>
+                    <div className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
+                        {!stats ? Array.from({length: 2}, (_, index) => (
+                            <Skeleton key={index} className="h-32 rounded-xl"/>
+                        )) : (
+                            <>
+                                <StatCard title="All-time unique visitors" icon={Users} value={count(stats.visitors.total)}
+                                          description={stats.visitors.since
+                                              ? `Everyone who has opened the site since ${formatDay(stats.visitors.since)}`
+                                              : "Everyone who has opened the site"}/>
+                                <StatCard title="New visitors (24h)" icon={Eye} value={count(stats.visitors.last24h)}
+                                          description="First visit in the last 24 hours"/>
+                            </>
+                        )}
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
+                        {!stats ? Array.from({length: 8}, (_, index) => (
+                            <Skeleton key={index} className="h-32 rounded-xl"/>
+                        )) : (
+                            <>
+                                <StatCard title="Online now" icon={Wifi} value={count(stats.presence.online)}
+                                          description="Users with the site open"/>
+                                <StatCard title="Active now" icon={Activity} value={count(stats.presence.active)}
+                                          description="Viewing a public room in the last 45 seconds"/>
+                                <StatCard title="Messages (24h)" icon={MessageSquare} value={count(stats.messages.last24h)}
+                                          description="Sent in the last 24 hours"/>
+                                <StatCard title="Total messages" icon={MessagesSquare} value={count(stats.messages.total)}
+                                          description="All time, including deleted"/>
+                                <StatCard title="Uploaded" icon={Upload} value={formatFileSize(stats.uploads.totalBytes)}
+                                          description={`+${formatFileSize(stats.uploads.last24hBytes)} in 24h · ${formatFileSize(stats.uploads.storedBytes)} stored in ${count(stats.uploads.storedFiles)} files`}/>
+                                <StatCard title="Rooms" icon={Hash} value={count(stats.rooms.publicRooms)}
+                                          description={`+${count(stats.rooms.last24h)} in 24h · ${count(stats.rooms.privateChats)} private chats`}/>
+                                <StatCard title="Accounts" icon={UserPlus} value={count(stats.accounts.total)}
+                                          description={`+${count(stats.accounts.last24h)} in 24h · ${count(stats.accounts.registered)} registered · ${count(stats.accounts.guests)} guests`}/>
+                                <StatCard title="Banned users" icon={Ban} value={count(stats.bans.bannedUsers)}
+                                          description={`${count(stats.bans.issuedLast24h)} bans issued in 24h`}/>
+                            </>
+                        )}
+                    </div>
+                </>
             )}
 
             <TrendsSection refreshToken={refreshToken}/>
