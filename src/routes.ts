@@ -20,6 +20,8 @@ export const ROUTES = {
     PRIVATE_CHAT: '/private',
     SUBSCRIPTIONS: '/settings/subscriptions',
     VIP_RETURN: '/vip/return',
+    TERMS: '/terms',
+    PRIVACY: '/privacy',
 } as const;
 
 export const PUBLIC_ROUTES = [
@@ -45,6 +47,15 @@ export const STAFF_ROUTES = [
     ROUTES.STATS,
     ROUTES.PRIVATE_CHAT,
 ]
+
+// Public legal pages (linked from Stripe). They render without the account,
+// verification or chat providers so anyone, crawlers included, can read them.
+// Enter and leave them with full page loads (<a> or window.location), not the
+// router: a client-side switch remounts the app providers mid-session and
+// AuthGuard briefly sees no user and redirects to registration.
+export function isLegalRoute(pathname: string) {
+    return pathname === ROUTES.TERMS || pathname === ROUTES.PRIVACY;
+}
 
 export function isPublicRoute(pathname: string) {
     return PUBLIC_ROUTES.some(route => pathname.startsWith(route));

@@ -1,13 +1,10 @@
-"use client";
-
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card";
-import {useDialog} from "@/components/providers/DialogProvider";
-import PrivacyPolicy from "@/components/PrivacyPolicy";
+import Link from "next/link";
+import {ROUTES} from "@/routes";
 
 export default function TermsOfService() {
-    const {open} = useDialog();
     return (
-        <div className="w-[85vw] md:w-[600px] max-h-[80vh] overflow-y-auto p-2 space-y-5    ">
+        <div className="w-full">
             <Card className="border-0 shadow-none">
                 <CardHeader>
                     <CardTitle className="text-3xl font-bold text-center mb-2">
@@ -27,11 +24,9 @@ export default function TermsOfService() {
                             (the “Company”). By accessing, browsing, or using the Site and any
                             related services (collectively, the “Service”), you acknowledge that
                             you have read, understood, and agree to be bound by these Terms of
-                            Service (“Terms”) and our <button type="button"
-                                                              onClick={() => open(<div className="max-w-4xl">
-                                                                  <PrivacyPolicy/></div>)}
-                                                              className="text-blue-600 dark:text-blue-400 hover:underline">Privacy
-                            Policy</button>. If you do not agree, you
+                            Service (“Terms”) and our <Link href={ROUTES.PRIVACY}
+                                className="text-blue-600 dark:text-blue-400 hover:underline">Privacy
+                            Policy</Link>. If you do not agree, you
                             must not use the Service. You represent that you are legally able to
                             enter into these Terms and that your use complies with all
                             applicable laws.
@@ -532,16 +527,14 @@ export default function TermsOfService() {
                             defense of the action.
                         </p>
                         <p className="mt-2">
-                            The Company may assign or delegate these Terms and/or the Company’s
-                            <button type="button"
-                                    onClick={() => open(<div className="max-w-4xl"><PrivacyPolicy/></div>)}
-                                    className="text-blue-600 dark:text-blue-400 hover:underline">Privacy
-                                Policy</button>, in whole or in part, to any person or entity at any
+                            The Company may assign or delegate these Terms and/or the Company’s{" "}
+                            <Link href={ROUTES.PRIVACY}
+                                className="text-blue-600 dark:text-blue-400 hover:underline">Privacy
+                                Policy</Link>, in whole or in part, to any person or entity at any
                             time with or without your consent. You may not assign or delegate
-                            any rights or obligations under the Terms or <button type="button" onClick={() => open(<div
-                            className="max-w-4xl"><PrivacyPolicy/></div>)}
-                                                                                 className="text-blue-600 dark:text-blue-400 hover:underline">Privacy
-                            Policy</button> without
+                            any rights or obligations under the Terms or <Link href={ROUTES.PRIVACY}
+                                className="text-blue-600 dark:text-blue-400 hover:underline">Privacy
+                            Policy</Link> without
                             the Company’s prior written consent, and any unauthorized assignment
                             and delegation by you is void.
                         </p>
@@ -570,10 +563,9 @@ export default function TermsOfService() {
                             <p className="text-center font-semibold uppercase">
                                 YOU ACKNOWLEDGE THAT YOU HAVE READ THESE TERMS, UNDERSTAND THE
                                 TERMS, AND WILL BE BOUND BY THESE TERMS. YOU FURTHER ACKNOWLEDGE
-                                THAT THESE TERMS TOGETHER WITH THE <button type="button" onClick={() => open(<div
-                                className="max-w-4xl"><PrivacyPolicy/></div>)}
-                                                                           className="text-blue-600 dark:text-blue-400 hover:underline font-bold uppercase">PRIVACY
-                                POLICY</button> REPRESENT THE
+                                THAT THESE TERMS TOGETHER WITH THE <Link href={ROUTES.PRIVACY}
+                                className="text-blue-600 dark:text-blue-400 hover:underline font-bold uppercase">PRIVACY
+                                POLICY</Link> REPRESENT THE
                                 COMPLETE AND EXCLUSIVE STATEMENT OF THE AGREEMENT BETWEEN US AND
                                 THAT IT SUPERSEDES ANY PROPOSAL OR PRIOR AGREEMENT ORAL OR
                                 WRITTEN, AND ANY OTHER COMMUNICATIONS BETWEEN US RELATING TO THE

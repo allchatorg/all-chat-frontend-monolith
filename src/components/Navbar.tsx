@@ -22,8 +22,6 @@ import {Sheet, SheetContent, SheetTitle, SheetTrigger} from "@/components/ui/she
 import {Sidebar} from "@/components/Sidebar";
 import {useRoleAccess} from "@/lib/hooks/useRoleAccess";
 import {DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,} from "@/components/ui/dropdown-menu";
-import TermsOfService from "@/components/TermsOfService";
-import PrivacyPolicy from "@/components/PrivacyPolicy";
 import {NotificationBell} from "@/features/notifications/components/NotificationBell";
 import {
     joinAndSelectChatRoomThunk,
@@ -364,19 +362,12 @@ export function Navbar() {
                                         Report a bug
                                     </DropdownMenuItem>
                                     <DropdownMenuItem className="cursor-pointer gap-2"
-                                                      onSelect={() => {
-                                                          // Delay allows the dropdown to close and restore pointer events before dialog opens
-                                                          setTimeout(() => open(<div className="max-w-4xl">
-                                                              <TermsOfService/></div>), 100);
-                                                      }}>
+                                                      onSelect={() => window.location.assign(ROUTES.TERMS)}>
                                         <Book className="h-4 w-4"/>
                                         Terms of Service
                                     </DropdownMenuItem>
                                     <DropdownMenuItem className="cursor-pointer gap-2"
-                                                      onSelect={() => {
-                                                          setTimeout(() => open(<div className="max-w-4xl">
-                                                              <PrivacyPolicy/></div>), 100);
-                                                      }}>
+                                                      onSelect={() => window.location.assign(ROUTES.PRIVACY)}>
                                         <Shield className="h-4 w-4"/>
                                         Privacy Policy
                                     </DropdownMenuItem>

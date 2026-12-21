@@ -16,9 +16,15 @@ import StompBridge from "@/components/StompBridge";
 import RateLimitDialog from "@/components/RateLimitDialog";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import {Footer} from "@/components/Footer";
-import {isBillingRoute, ROUTES} from "@/routes";
+import {LegalShell} from "@/components/LegalShell";
+import {isBillingRoute, isLegalRoute, ROUTES} from "@/routes";
 
 export function AppShell({children}: { children: React.ReactNode }) {
+    const pathname = usePathname();
+    return isLegalRoute(pathname) ? <LegalShell>{children}</LegalShell> : <MainShell>{children}</MainShell>;
+}
+
+function MainShell({children}: { children: React.ReactNode }) {
     const pathname = usePathname();
     const searchParams = useSearchParams();
     const user = useSelector(selectUser);

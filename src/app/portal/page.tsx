@@ -15,8 +15,6 @@ import {
     Video,
 } from "lucide-react"
 import {useDialog} from "@ads/components/providers/DialogProvider"
-import TermsOfService from "@ads/components/TermsOfService"
-import PrivacyPolicy from "@ads/components/PrivacyPolicy"
 import AdvertiserTerms from "@ads/components/AdvertiserPolicy"
 import {AdFormatType} from "@ads/data/adFormats";
 import {AdPreviewButton} from "@ads/components/ad-preview/ad-preview-button";
@@ -218,24 +216,24 @@ export default function Home() {
                     <div className="mt-16 w-full max-w-md sm:max-w-none pb-16">
                         <div
                             className="flex flex-col sm:flex-row items-stretch justify-center gap-3 sm:gap-0 rounded-2xl bg-card/60 backdrop-blur-sm border border-border shadow-sm p-3 sm:p-2">
-                            <button
-                                onClick={() => open(<div className="max-w-4xl"><TermsOfService/></div>)}
+                            <a
+                                href="/terms"
                                 className="flex items-center justify-center gap-2.5 rounded-xl px-5 py-3 text-sm font-medium text-muted-foreground transition-all duration-200 hover:bg-blue-50 hover:text-blue-600 active:scale-[0.98]"
                             >
                                 <BookOpen className="h-4 w-4 shrink-0"/>
                                 Terms of Service
-                            </button>
+                            </a>
 
                             <div className="hidden sm:block w-px self-stretch bg-muted/80 my-1.5"/>
                             <div className="sm:hidden h-px w-full bg-muted/80"/>
 
-                            <button
-                                onClick={() => open(<div className="max-w-4xl"><PrivacyPolicy/></div>)}
+                            <a
+                                href="/privacy"
                                 className="flex items-center justify-center gap-2.5 rounded-xl px-5 py-3 text-sm font-medium text-muted-foreground transition-all duration-200 hover:bg-blue-50 hover:text-blue-600 active:scale-[0.98]"
                             >
                                 <Shield className="h-4 w-4 shrink-0"/>
                                 Privacy Policy
-                            </button>
+                            </a>
 
                             <div className="hidden sm:block w-px self-stretch bg-muted/80 my-1.5"/>
                             <div className="sm:hidden h-px w-full bg-muted/80"/>
