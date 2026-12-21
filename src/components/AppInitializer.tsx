@@ -65,7 +65,7 @@ export default function AppInitializer({children}: { children: ReactNode }) {
     useEffect(() => {
         // Light icon in light mode (with or without the background); dark icon
         // otherwise, including before the theme resolves.
-        const href = resolvedTheme === "light" ? "/icon_light.png" : "/icon_dark.png";
+        const href = resolvedTheme === "light" ? "/icon_light.png?v=2" : "/icon_dark.png?v=2";
 
         let link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
         if (!link) {

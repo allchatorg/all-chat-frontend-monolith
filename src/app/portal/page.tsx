@@ -23,11 +23,11 @@ import {AdPreviewButton} from "@ads/components/ad-preview/ad-preview-button";
 import {PreviewAdData} from "@ads/components/ad-preview/preview-utils";
 import {useThemedLogo} from "@/lib/hooks/useThemedLogo";
 
-// Manually uploaded demo assets on the public R2 bucket — keep these URLs
-// stable. Ad media uploads moved to Wasabi, but these are served directly
-// by Cloudflare and don't depend on any backend storage config. The chat's
+// The photo is the site's own logo from public/. The video is a manually
+// uploaded demo asset on the public R2 bucket — keep its URL stable. It is
+// served directly by Cloudflare, not by any backend storage config. The chat's
 // filler/house ads use the same assets (src/features/chatroom/utils/fillerAds.ts).
-const PHOTO_PREVIEW_URL = "https://pub-0041c325ef4f49388686f7b78d23aa40.r2.dev/allchat-advert-images/allchat_light_logo.png"
+const PHOTO_PREVIEW_URL = "/allchat_light_logo_v2.png"
 const VIDEO_PREVIEW_URL = "https://pub-0041c325ef4f49388686f7b78d23aa40.r2.dev/allchat-advert-images/video_ads.mp4"
 
 type HomeAdFormat = {

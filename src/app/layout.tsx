@@ -196,9 +196,10 @@ export const metadata: Metadata = {
     icons: {
         // Default favicon for SSR / first paint — also what Safari and bookmark
         // caches keep, since they ignore the runtime swap. AppInitializer swaps
-        // this to /icon_dark.png at runtime when dark mode is selected.
+        // this to /icon_dark.png at runtime when dark mode is selected. Bump ?v=
+        // in both places when the icon changes; browsers cache favicons hard.
         icon: [
-            {url: "/icon_light.png", type: "image/png"},
+            {url: "/icon_light.png?v=2", type: "image/png"},
         ]
     }
 };
