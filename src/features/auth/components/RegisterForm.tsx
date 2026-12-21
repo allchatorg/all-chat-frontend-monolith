@@ -15,9 +15,8 @@ import {Checkbox} from "@/components/ui/checkbox";
 import {AlertTriangle} from "lucide-react";
 import {useIpDetails} from "@/lib/hooks/useIpDetails";
 import {trackUserRegistered} from "@/lib/analytics";
-import TermsOfService from "@/components/TermsOfService";
-import PrivacyPolicy from "@/components/PrivacyPolicy";
-import {useDialog} from "@/components/providers/DialogProvider";
+import Link from "next/link";
+import {ROUTES} from "@/routes";
 import {Turnstile, TurnstileInstance} from "@marsidev/react-turnstile";
 import {emailValidationRules, passwordValidationRules, usernameValidationRules} from "@/features/auth/lib/validation";
 
@@ -33,7 +32,6 @@ export function RegisterForm({
     onAuthViewChange?: (view: AuthView) => void;
 }) {
 
-    const {open} = useDialog();
 
     const [error, setError] = useState<string | null>(null);
     const [success, setSuccess] = useState<string | null>(null);
@@ -253,27 +251,21 @@ export function RegisterForm({
                                 />
                                 <Label htmlFor="acceptsTermsAndPrivacy" className="cursor-pointer text-sm">
                                     I accept the{" "}
-                                    <button
-                                        type="button"
-                                        onClick={(e) => {
-                                            e.preventDefault();
-                                            open(<div className="max-w-4xl "><TermsOfService/></div>);
-                                        }}
+                                    <Link
+                                        href={ROUTES.TERMS}
+                                        target="_blank"
                                         className="underline underline-offset-4 hover:text-primary"
                                     >
                                         Terms of Service
-                                    </button>
+                                    </Link>
                                     {" "}and{" "}
-                                    <button
-                                        type="button"
-                                        onClick={(e) => {
-                                            e.preventDefault();
-                                            open(<div className="max-w-4xl"><PrivacyPolicy/></div>);
-                                        }}
+                                    <Link
+                                        href={ROUTES.PRIVACY}
+                                        target="_blank"
                                         className="underline underline-offset-4 hover:text-primary"
                                     >
                                         Privacy Policy
-                                    </button>
+                                    </Link>
                                 </Label>
                             </div>
                             {errors.acceptsTermsAndPrivacy && (

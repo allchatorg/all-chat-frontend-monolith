@@ -210,7 +210,8 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <html lang="en" className="h-full">
+        // next-themes sets the theme class on <html> before hydration.
+        <html lang="en" className="h-full" suppressHydrationWarning>
         {/* Extensions such as ColorZilla add body attributes before hydration.
             Suppress warnings on this element; descendants are still checked. */}
         <body

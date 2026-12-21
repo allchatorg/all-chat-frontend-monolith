@@ -9,6 +9,7 @@ import {Controller, useForm} from "react-hook-form";
 import {AuthView} from "../../../models/AuthView";
 import {useEffect, useRef, useState} from "react";
 import {UnclaimedRegister} from "@/models/UnclaimedRegister";
+import Link from "next/link";
 import {useRouter} from "next/navigation";
 import {useThunk} from "@/lib/hooks/useThunk";
 import {registerUnclaimedThunk} from "@/redux/auth/authThunk";
@@ -17,8 +18,6 @@ import {ROUTES} from "@/routes";
 import {trackUserRegisteredAnonymous} from "@/lib/analytics";
 import {getSessionToken} from "@/lib/tokenManager";
 import {useDialog} from "@/components/providers/DialogProvider";
-import PrivacyPolicy from "@/components/PrivacyPolicy";
-import TermsOfService from "@/components/TermsOfService";
 import {Turnstile, TurnstileInstance} from '@marsidev/react-turnstile'
 import {usernameValidationRules} from "@/features/auth/lib/validation";
 
@@ -41,7 +40,7 @@ export function RegisterAnonymousForm({
     flaggedIp?: boolean
 }) {
     const router = useRouter();
-    const {open, close} = useDialog();
+    const {close} = useDialog();
     const [error, setError] = useState<string | null>(null);
     const [runRegisterUnclaimed, registerUnclaimedIsLoading, registerUnclaimedError] = useThunk(registerUnclaimedThunk);
     const [captchaToken, setCaptchaToken] = useState<string | null>(null);
@@ -188,27 +187,21 @@ export function RegisterAnonymousForm({
                                 />
                                 <Label htmlFor="acceptsTermsAndPrivacy" className="cursor-pointer text-sm">
                                     I accept the{" "}
-                                    <button
-                                        type="button"
-                                        onClick={(e) => {
-                                            e.preventDefault();
-                                            open(<div className="max-w-4xl"><TermsOfService/></div>);
-                                        }}
+                                    <Link
+                                        href={ROUTES.TERMS}
+                                        target="_blank"
                                         className="underline underline-offset-4 hover:text-primary"
                                     >
                                         Terms of Service
-                                    </button>
+                                    </Link>
                                     {" "}and{" "}
-                                    <button
-                                        type="button"
-                                        onClick={(e) => {
-                                            e.preventDefault();
-                                            open(<div className="max-w-4xl"><PrivacyPolicy/></div>);
-                                        }}
+                                    <Link
+                                        href={ROUTES.PRIVACY}
+                                        target="_blank"
                                         className="underline underline-offset-4 hover:text-primary"
                                     >
                                         Privacy Policy
-                                    </button>
+                                    </Link>
                                 </Label>
                             </div>
                             {errors.acceptsTermsAndPrivacy && (

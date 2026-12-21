@@ -33,8 +33,6 @@ import {useDialog as useChatDialog} from "@/components/providers/DialogProvider"
 import {SettingsComponent} from "@/features/auth/components/SettingsComponent"
 import {useGetMyPromotedMessagesQuery} from "@ads/store/services/promotedMessagesApi"
 import {useGetMyRoomPromotionsQuery} from "@ads/store/services/roomPromotionsApi"
-import TermsOfService from "@ads/components/TermsOfService"
-import PrivacyPolicy from "@ads/components/PrivacyPolicy"
 import AdvertiserTerms from "@ads/components/AdvertiserPolicy"
 import {NavLegal} from "@ads/components/nav-legal"
 import {NotificationBell} from "@ads/components/notification-bell"
@@ -196,12 +194,12 @@ export function AppSidebar({...props}: React.ComponentProps<typeof Sidebar>) {
         {
             title: "Terms of Service",
             icon: IconBook,
-            onClick: () => open(<div className="max-w-4xl"><TermsOfService/></div>)
+            onClick: () => window.location.assign("/terms")
         },
         {
             title: "Privacy Policy",
             icon: IconShield,
-            onClick: () => open(<div className="max-w-4xl"><PrivacyPolicy/></div>)
+            onClick: () => window.location.assign("/privacy")
         },
         {
             title: "Advertiser Terms",
