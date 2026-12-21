@@ -14,11 +14,10 @@ import {Role} from "@/models/Role";
 // ids are the discriminator that keeps them out of the click/link-click
 // tracking calls (see AdvertItem.tsx).
 //
-// The photo is the site's own logo from public/, so it follows logo updates.
-// The video is a manually uploaded asset on the public R2 bucket — served
-// directly by Cloudflare, independent of any backend storage config.
+// Both creatives use brand assets from public/, independent of any backend
+// storage config. Rename the files when the artwork changes (caches key by URL).
 const FILLER_PHOTO_URL = "/allchat_light_logo_v2.png";
-const FILLER_VIDEO_URL = "https://pub-0041c325ef4f49388686f7b78d23aa40.r2.dev/allchat-advert-images/video_ads.mp4";
+const FILLER_VIDEO_URL = "/allchat_ads_video_v2.mp4";
 
 // The public ads portal URL used as the CTA in every filler creative.
 const FILLER_PORTAL_URL = "https://www.allchat.org/portal";
