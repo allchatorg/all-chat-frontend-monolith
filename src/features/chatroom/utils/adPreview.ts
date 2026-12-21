@@ -54,7 +54,8 @@ export const MIME_BY_EXTENSION: Record<string, MimeType> = {
 
 export function inferMimeTypeFromUrl(url: string): MimeType | undefined {
     try {
-        const pathname = new URL(url).pathname;
+        // The base lets site-relative assets ("/clip.mp4") resolve too.
+        const pathname = new URL(url, "https://allchat.org").pathname;
         const extension = pathname.split(".").pop()?.toLowerCase();
         return extension ? MIME_BY_EXTENSION[extension] : undefined;
     } catch {
