@@ -31,6 +31,8 @@ import {composeMessagesWithAd} from '@/features/chatroom/utils/adPlacement';
 import {usePageVisibility} from "@/lib/hooks/usePageVisibility";
 import {selectMessagingAvailability} from "@/redux/messagingAvailability/messagingAvailabilitySelectors";
 import {toast} from "sonner";
+import {isRoomDrawingOpen, setRoomDrawingOpen} from "@/features/chatroom/hooks/useRoomDrawing";
+import {RoomDrawing, RoomDrawingButton} from "@/features/chatroom/components/RoomDrawing";
 
 
 interface ChatSectionProps {
@@ -70,6 +72,11 @@ const ChatSection: React.FC<ChatSectionProps> = ({
         highlightData,
         pullToRefreshState,
     } = useChatScrollAndPagination(chatRoom, selectedUserChatRoom);
+
+    // Jumping to a message, e.g. from search, has to show that message.
+    useEffect(() => {
+        if (highlightData) setRoomDrawingOpen(false);
+    }, [highlightData]);
 
     const {
         isActive: popularitySidebarActive,
@@ -159,7 +166,8 @@ const ChatSection: React.FC<ChatSectionProps> = ({
         if (!isVisible) return;
 
         const fetchAndSetAd = async () => {
-            if (isFetchingAd.current) return;
+            // An ad behind the drawing board isn't seen, so it must not be served either.
+            if (isFetchingAd.current || isRoomDrawingOpen()) return;
             isFetchingAd.current = true;
 
             try {
@@ -177,7 +185,7 @@ const ChatSection: React.FC<ChatSectionProps> = ({
     }, [user?.id, chatRoom?.id, chatRoom?.name, isVisible, adsEnabled]);
 
     useEffect(() => {
-        if (!user || !chatRoom || !isVisible || !currentAd || !adsEnabled) return;
+        if (!user || !chatRoom || !isVisible || !currentAd || !adsEnabled || isRoomDrawingOpen()) return;
 
         void getAdRef.current(chatRoom, {fetchIfNeeded: false});
     }, [user?.id, chatRoom?.id, isVisible, currentAd?.id, messagePlacementSignature, adsEnabled]);
@@ -321,47 +329,56 @@ const ChatSection: React.FC<ChatSectionProps> = ({
                     noiseLevel={noiseLevel}
                     popularitySidebarActive={popularitySidebarActive}
                     onTogglePopularitySidebar={onTogglePopularitySidebar}
+                    PinnedAction={RoomDrawingButton}
                 />
             </CardHeader>
 
-            <ConversationView
+            <RoomDrawing
                 chatRoom={chatRoom}
-                selectedConversation={selectedUserChatRoom}
-                currentUserId={currentUserId}
-                currentUsername={user.username}
+                user={user}
                 blockedUserIds={blockedUserIds}
-                messages={renderedMessages}
-                unreadDividerMessageId={unreadDividerMessageId}
-                composerDisabled={composerDisabled}
                 participationDisabled={participationDisabled}
-                composerDisabledReason={composerDisabledReason}
-                isGuest={user.role === Role.GUEST}
-                onGuestRegister={() => router.push(ROUTES.REGISTER_ANONYMOUS)}
-                interactionsDisabled={chatRoom.isArchived}
-                archivedRoom={chatRoom.isArchived}
-                isConnected={isConnected}
-                maxMessageLength={getAccountLimits(user).messageCharacters}
-                editingMessage={editingMessage}
-                replyingToMessage={replyingToMessage}
-                onSendMessage={handleSendMessage}
-                onStartEditMessage={(message) => dispatch(setEditingMessage(message))}
-                onStartReply={(message) => dispatch(setReplyingToMessage(message))}
-                onCancelReply={() => dispatch(setReplyingToMessage(null))}
-                onJumpToMessage={(messageId) => dispatch(setJumpToMessageId(messageId))}
-                onEditMessage={handleEditMessage}
-                onCancelEdit={handleCancelEdit}
-                onRemoveMessage={handleRemoveMessage}
-                onHideAd={handleHideAd}
-                onCardClick={updateLastReadMessageFunc}
-                scrollRef={scrollRef}
-                nextMessageRef={nextMessageRef}
-                lastMessageVisibilityRef={lastMessageVisibilityRef}
-                pullToRefreshState={pullToRefreshState}
-                showJumpToPresentPill={showJumpToPresentPill}
-                fetchMessagesLoading={fetchMessagesLoading}
-                handleJumpToPresent={handleJumpToPresent}
-                highlightData={highlightData}
-            />
+                messagingBlocked={messagingAvailability.messagingBlocked}
+            >
+                <ConversationView
+                    chatRoom={chatRoom}
+                    selectedConversation={selectedUserChatRoom}
+                    currentUserId={currentUserId}
+                    currentUsername={user.username}
+                    blockedUserIds={blockedUserIds}
+                    messages={renderedMessages}
+                    unreadDividerMessageId={unreadDividerMessageId}
+                    composerDisabled={composerDisabled}
+                    participationDisabled={participationDisabled}
+                    composerDisabledReason={composerDisabledReason}
+                    isGuest={user.role === Role.GUEST}
+                    onGuestRegister={() => router.push(ROUTES.REGISTER_ANONYMOUS)}
+                    interactionsDisabled={chatRoom.isArchived}
+                    archivedRoom={chatRoom.isArchived}
+                    isConnected={isConnected}
+                    maxMessageLength={getAccountLimits(user).messageCharacters}
+                    editingMessage={editingMessage}
+                    replyingToMessage={replyingToMessage}
+                    onSendMessage={handleSendMessage}
+                    onStartEditMessage={(message) => dispatch(setEditingMessage(message))}
+                    onStartReply={(message) => dispatch(setReplyingToMessage(message))}
+                    onCancelReply={() => dispatch(setReplyingToMessage(null))}
+                    onJumpToMessage={(messageId) => dispatch(setJumpToMessageId(messageId))}
+                    onEditMessage={handleEditMessage}
+                    onCancelEdit={handleCancelEdit}
+                    onRemoveMessage={handleRemoveMessage}
+                    onHideAd={handleHideAd}
+                    onCardClick={updateLastReadMessageFunc}
+                    scrollRef={scrollRef}
+                    nextMessageRef={nextMessageRef}
+                    lastMessageVisibilityRef={lastMessageVisibilityRef}
+                    pullToRefreshState={pullToRefreshState}
+                    showJumpToPresentPill={showJumpToPresentPill}
+                    fetchMessagesLoading={fetchMessagesLoading}
+                    handleJumpToPresent={handleJumpToPresent}
+                    highlightData={highlightData}
+                />
+            </RoomDrawing>
         </Card>
     );
 };

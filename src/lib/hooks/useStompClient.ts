@@ -70,6 +70,7 @@ import {applyFontUpdate, ingestFontSnapshots} from '@/lib/fontStore';
 import {getMe} from "@/api/user/userAPI";
 import {setUser} from "@/redux/user/userSlice";
 import {connectTypingTransport} from "@/lib/typingStore";
+import {shareStompConnection} from "@/lib/stompConnection";
 
 const WS_URL = process.env.NEXT_PUBLIC_WS_URL || "http://localhost:8080/ws";
 const PUBLIC_TOPIC = ["/topic/public-chat"];
@@ -561,7 +562,7 @@ export function useStompWithRedux(
                 if (disposed) { void client.deactivate(); return; }
                 console.log("[STOMP] Connected");
                 clearTypingConnection();
-                releaseTyping = connectTypingTransport({
+                const stopTyping = connectTypingTransport({
                     publish: (chatRoomId, typing) => {
                         if (!client.connected) throw new Error('Socket disconnected');
                         client.publish({destination: '/app/chat.typing', body: JSON.stringify({chatRoomId, typing})});
@@ -576,6 +577,9 @@ export function useStompWithRedux(
                         return () => { if (client.connected) subscription.unsubscribe(); };
                     },
                 });
+                // Other features on this socket start and stop together with typing.
+                const stopSharing = shareStompConnection(client);
+                releaseTyping = () => { stopTyping(); stopSharing(); };
                 typingCleanupRef.current = releaseTyping;
                 subscriptionsRef.current = {};
                 // Subscribe before refreshing persisted notifications so new

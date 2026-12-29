@@ -70,6 +70,14 @@ interface ChatSectionHeaderProps {
     noiseLevel: ChatRoomNoiseLevelEnum;
     popularitySidebarActive: boolean;
     onTogglePopularitySidebar: () => void;
+    /** A room feature's own button. It stays visible at every width instead of moving into the options menu. */
+    PinnedAction?: React.ComponentType<PinnedActionProps>;
+}
+
+export interface PinnedActionProps {
+    className: string;
+    iconClassName: string;
+    variant: "ghost" | "outline";
 }
 
 const getNoiseIndicator = (level: ChatRoomNoiseLevelEnum) => {
@@ -112,6 +120,7 @@ const ChatSectionHeader: React.FC<ChatSectionHeaderProps> = ({
                                                                  noiseLevel,
                                                                  popularitySidebarActive,
                                                                  onTogglePopularitySidebar,
+                                                                 PinnedAction,
                                                              }) => {
     const isMobile = useIsMobile();
     const dispatch = useDispatch<AppDispatch>();
@@ -454,6 +463,7 @@ const ChatSectionHeader: React.FC<ChatSectionHeaderProps> = ({
                             </div>
                         )}
                         <div className="ml-auto flex shrink-0 items-center gap-2">
+                            {PinnedAction && <PinnedAction className={controlClassName} iconClassName="h-5 w-5" variant="outline"/>}
                             {searchBarCollapsed
                                 ? renderSearchToggle(controlClassName, "h-5 w-5", "outline")
                                 : <ChatSearchBar/>}
@@ -501,6 +511,7 @@ const ChatSectionHeader: React.FC<ChatSectionHeaderProps> = ({
                         )}
                     </div>
                     <div className="ml-auto flex shrink-0 items-center gap-1">
+                        {PinnedAction && <PinnedAction className={controlClassName} iconClassName="h-4 w-4" variant="ghost"/>}
                         {!panelActionsCollapsed && renderPanelActionButtons(controlClassName, "h-4 w-4", "ghost")}
                         <NotificationSoundModeMenu
                             variant="ghost"
