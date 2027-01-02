@@ -5,7 +5,7 @@ import {toast} from 'sonner';
 import {ConfirmModal} from '@/components/ConfirmModal';
 import {useDialog} from '@/components/providers/DialogProvider';
 import {apiErrorMessage} from '@/lib/apiError';
-import {BoardSession, type BoardState, type Pen} from '../BoardSession';
+import {BoardSession, type BoardState, type Pen, type Tool} from '../BoardSession';
 import {clearBoard, removeStrokesBy, type Stroke} from '../protocol';
 import {DrawingBoard} from './DrawingBoard';
 import {DrawingToolbar} from './DrawingToolbar';
@@ -39,12 +39,12 @@ export function DrawingPanel({
     });
     const state: BoardState = useSyncExternalStore(session.subscribe, session.getState, session.getState);
     const [pen, setPen] = useState(lastPen);
-    const [inspecting, setInspecting] = useState(false);
     const {open, close} = useDialog();
     const hiddenKey = hiddenUserIds.join(',');
 
     useEffect(() => {
-        session.onStrokeLost = () => toast.error("Your last stroke didn't go through. Please try again in a moment.");
+        // One at a time, however often it happens.
+        session.onNotice = message => toast.error(message, {id: 'drawing-board'});
         session.open();
         return () => session.close();
     }, [session]);
@@ -58,6 +58,10 @@ export function DrawingPanel({
         knownAccessKey.current = accessKey;
         session.refreshPermissions();
     }, [session, accessKey]);
+
+    // Someone who can't use the chosen tool can still look around with the hand.
+    const isAllowed = pen.tool === 'INSPECT' ? state.canModerate : state.canDraw || state.status === 'connecting';
+    const tool: Tool = isAllowed ? pen.tool : 'HAND';
 
     const changePen = (next: Pen) => {
         lastPen = next;
@@ -98,10 +102,9 @@ export function DrawingPanel({
                  className="flex min-h-0 w-full flex-1 flex-col gap-2 outline-none">
             <DrawingToolbar
                 state={state}
-                pen={pen}
+                pen={{...pen, tool}}
                 onPenChange={changePen}
-                inspecting={inspecting && state.canModerate}
-                onInspectingChange={setInspecting}
+                onNewDrawingChange={newDrawing => session.setNewDrawing(newDrawing)}
                 onUndo={() => session.undo()}
                 onClear={handleClear}
                 viewOnlyNotice={viewOnlyNotice}
@@ -110,8 +113,7 @@ export function DrawingPanel({
             <DrawingBoard
                 session={session}
                 state={state}
-                pen={pen}
-                inspecting={inspecting && state.canModerate}
+                pen={{...pen, tool}}
                 label={`Shared drawing board of ${roomName}`}
                 onRemoveAuthor={handleRemoveAuthor}
             />

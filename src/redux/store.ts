@@ -36,6 +36,7 @@ import {adminRoomPromotionsApi} from "@ads/store/services/adminRoomPromotionsApi
 import {adminVipApi} from "@ads/store/services/adminVipApi";
 import {clearVipBadgeStore} from '@/lib/vipBadgeStore';
 import {applyFontUpdate} from '@/lib/fontStore';
+import {clearMessageViews} from '@/lib/messageViewStore';
 
 const adsPortalApis = [userApi, paymentApi, adFormatsApi, fileApi, adsPortalApi, adminAdsApi, adminUsersApi, promotedMessagesApi, adminPromotedMessagesApi, roomPromotionsApi, adminRoomPromotionsApi, adminVipApi];
 
@@ -150,6 +151,7 @@ store.subscribe(() => {
     if (user?.id !== appearanceUserId) {
         appearanceUserId = user?.id;
         clearVipBadgeStore();
+        clearMessageViews();
     }
     if (user) applyFontUpdate({userId: user.id, usernameFont: user.usernameFont,
         messageFont: user.messageFont, fontRevision: user.fontRevision});

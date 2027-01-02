@@ -10,6 +10,7 @@ import {ArrowDown, ArrowUp, Loader2, Lock} from "lucide-react";
 import {Button} from "@/components/ui/button";
 import ChatInput from "@/features/chatroom/components/ChatInput";
 import {TypingIndicator} from "@/features/chatroom/components/TypingIndicator";
+import {MessageViewReporter} from "@/features/chatroom/components/MessageViewReporter";
 import ChatMessage from "@/features/chatroom/components/ChatMessage";
 import {AdvertMessage} from "@/features/chatroom/components/AdvertMessage";
 import GuestBanner from "@/models/GuestBanner";
@@ -78,6 +79,8 @@ export interface ConversationViewProps {
     // Observer mode: also label own (right-aligned) messages with the sender's username, since the
     // viewer isn't a participant and needs to tell both sides apart.
     showOwnSenderName?: boolean;
+    // Count what the user sees here as message views.
+    reportViews?: boolean;
 }
 
 const DEFAULT_PULL_THRESHOLD = 70;
@@ -124,6 +127,7 @@ const ConversationView: React.FC<ConversationViewProps> = ({
                                                                allowPromote = true,
                                                                deleteOnly = false,
                                                                showOwnSenderName = false,
+                                                               reportViews = false,
                                                            }) => {
     const openVip = useVipDialog();
     const [activeMobileMessageId, setActiveMobileMessageId] = React.useState<number | null>(null);
@@ -247,6 +251,11 @@ const ConversationView: React.FC<ConversationViewProps> = ({
                                 <TypingIndicator roomId={chatRoom.id} currentUserId={currentUserId} blockedUserIds={blockedUserIds}
                                                  enabled={!isGuest && (!composerDisabled || participationDisabled) && !archivedRoom && !interactionsDisabled}
                                                  showBubble={!chatRoom.hasNext} viewportRef={viewportRef}/>
+                            )}
+
+                            {reportViews && (
+                                <MessageViewReporter roomId={chatRoom.id} messages={messages} currentUserId={currentUserId}
+                                                     blockedUserIds={blockedUserIds} viewportRef={viewportRef}/>
                             )}
 
                             {/* Real height pulled up over the list end: a zero-height sentinel can sit a

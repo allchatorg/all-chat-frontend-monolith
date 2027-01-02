@@ -13,6 +13,7 @@ import {RoomPromotionEvent} from "@/models/RoomPromotionEvent";
 import {IdVerificationResultNotification} from "@/models/IdVerificationResultNotification";
 import {AppNotification} from "@/models/AppNotification";
 import {VipBadgeUpdate} from "@/models/VipBadgeUpdate";
+import {MessageViewsUpdate} from "@/models/MessageViewsUpdate";
 
 export type WebSocketMessage =
     | {type: WebSocketMessageType.TYPING_UPDATE; data: TypingUpdate}
@@ -51,6 +52,9 @@ export type WebSocketMessage =
 } | {
     type: WebSocketMessageType.MESSAGE_REACTION_UPDATE;
     data: ReactionUpdateResponse;
+} | {
+    type: WebSocketMessageType.MESSAGE_VIEWS_UPDATE;
+    data: MessageViewsUpdate;
 } | {
     type: WebSocketMessageType.MESSAGE_EDIT;
     data: Message;
