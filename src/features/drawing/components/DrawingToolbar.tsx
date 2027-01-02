@@ -1,17 +1,20 @@
 'use client';
 
 import type {ReactNode} from 'react';
-import {Brush, Circle, Eraser, type LucideIcon, Palette, Slash, Square, Trash2, Undo2, UserSearch, X} from 'lucide-react';
+import {
+    Brush, Circle, Eraser, FilePlus2, Hand, type LucideIcon, Palette, Slash, Square, Trash2, Undo2, UserSearch, X,
+} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Popover, PopoverContent, PopoverTrigger} from '@/components/ui/popover';
 import {Slider} from '@/components/ui/slider';
 import {cn} from '@/lib/utils';
-import type {BoardState, Pen} from '../BoardSession';
-import {type DrawingTool, MAX_SIZE, MIN_SIZE} from '../protocol';
+import {type BoardState, isDrawingTool, type Pen, type Tool} from '../BoardSession';
+import {MAX_SIZE, MIN_SIZE} from '../protocol';
 
-const TOOLS: {tool: DrawingTool; label: string; Icon: LucideIcon}[] = [
+const TOOLS: {tool: Tool; label: string; hint?: string; staffHint?: string; Icon: LucideIcon}[] = [
+    {tool: 'HAND', label: 'Hand', hint: 'Move around (or hold Space)', Icon: Hand},
     {tool: 'BRUSH', label: 'Brush', Icon: Brush},
-    {tool: 'ERASER', label: 'Eraser', Icon: Eraser},
+    {tool: 'ERASER', label: 'Eraser', hint: 'Erase your own drawings', staffHint: "Erase anyone's drawings", Icon: Eraser},
     {tool: 'LINE', label: 'Line', Icon: Slash},
     {tool: 'RECTANGLE', label: 'Rectangle', Icon: Square},
     {tool: 'ELLIPSE', label: 'Ellipse', Icon: Circle},
@@ -29,12 +32,15 @@ const COLORS: {value: string; name: string}[] = [
 const buttonClassName = (selected = false) => cn('h-9 w-9 shrink-0 p-0 backdrop-filter-none',
     selected ? 'bg-blue-600 text-white hover:bg-blue-700 hover:text-white' : 'glass-control');
 
+// They open over the white board, where the usual see-through background would make them unreadable.
+const menuClassName = '[--glass-popover-bg:var(--glass-dialog-bg)] p-3';
+const MENU_EDGE_GAP_PX = 8;
+
 interface DrawingToolbarProps {
     state: BoardState;
     pen: Pen;
     onPenChange: (pen: Pen) => void;
-    inspecting: boolean;
-    onInspectingChange: (inspecting: boolean) => void;
+    onNewDrawingChange: (newDrawing: boolean) => void;
     onUndo: () => void;
     onClear: () => void;
     /** Takes the place of the tools for someone who can only watch. */
@@ -43,8 +49,14 @@ interface DrawingToolbarProps {
 }
 
 export function DrawingToolbar({
-    state, pen, onPenChange, inspecting, onInspectingChange, onUndo, onClear, viewOnlyNotice, onClose,
+    state, pen, onPenChange, onNewDrawingChange, onUndo, onClear, viewOnlyNotice, onClose,
 }: DrawingToolbarProps) {
+    const drawingTool = isDrawingTool(pen.tool) ? pen.tool : 'BRUSH';
+    const changeColor = (color: string) => onPenChange({...pen, color, tool: drawingTool});
+    const toggleNewDrawing = () => {
+        onNewDrawingChange(!state.newDrawing);
+        if (!state.newDrawing) onPenChange({...pen, tool: drawingTool});
+    };
     // Don't wait for the server to show the tools, unless it is already clear that they won't be available.
     const showTools = state.status === 'connecting' ? !viewOnlyNotice : state.canDraw;
     return (
@@ -52,13 +64,18 @@ export function DrawingToolbar({
             <div role="toolbar" aria-label="Drawing tools" className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
                 {showTools ? (
                     <>
-                        {TOOLS.map(({tool, label, Icon}) => (
-                            <Button key={tool} type="button" variant="ghost" className={buttonClassName(!inspecting && pen.tool === tool)} aria-label={label} title={label}
-                                    aria-pressed={!inspecting && pen.tool === tool}
-                                    onClick={() => { onInspectingChange(false); onPenChange({...pen, tool}); }}>
+                        {TOOLS.map(({tool, label, hint, staffHint, Icon}) => (
+                            <Button key={tool} type="button" variant="ghost" className={buttonClassName(pen.tool === tool)} aria-label={label}
+                                    title={(state.canModerate && staffHint) || hint || label} aria-pressed={pen.tool === tool}
+                                    onClick={() => onPenChange({...pen, tool})}>
                                 <Icon aria-hidden="true"/>
                             </Button>
                         ))}
+                        <Button type="button" variant="ghost" className={buttonClassName(state.newDrawing)} aria-label="New drawing"
+                                title="New drawing with its own views, even on top of your old one"
+                                aria-pressed={state.newDrawing} disabled={!state.canDraw} onClick={toggleNewDrawing}>
+                            <FilePlus2 aria-hidden="true"/>
+                        </Button>
                         <Popover>
                             <PopoverTrigger asChild>
                                 <Button type="button" variant="ghost" className={cn(buttonClassName(), 'flex-col gap-0.5')} aria-label="Color" title="Color">
@@ -66,11 +83,11 @@ export function DrawingToolbar({
                                     <span className="h-1.5 w-5 rounded-full ring-1 ring-white/80" style={{backgroundColor: pen.color}}/>
                                 </Button>
                             </PopoverTrigger>
-                            <PopoverContent className="w-56 space-y-3 p-3">
+                            <PopoverContent collisionPadding={MENU_EDGE_GAP_PX} className={cn(menuClassName, 'w-56 space-y-3')}>
                                 <div className="grid grid-cols-5 gap-2">
                                     {COLORS.map(({value, name}) => (
                                         <button key={value} type="button" aria-label={name} title={name} aria-pressed={pen.color === value}
-                                                onClick={() => onPenChange({...pen, color: value, tool: pen.tool === 'ERASER' ? 'BRUSH' : pen.tool})}
+                                                onClick={() => changeColor(value)}
                                                 className="size-8 rounded-full border border-white/70 shadow ring-1 ring-black/25 aria-pressed:ring-[3px] aria-pressed:ring-blue-500"
                                                 style={{backgroundColor: value}}/>
                                     ))}
@@ -78,7 +95,7 @@ export function DrawingToolbar({
                                 <label className="flex items-center justify-between gap-3 text-sm font-medium">
                                     Custom color
                                     <input type="color" value={pen.color}
-                                           onChange={event => onPenChange({...pen, color: event.target.value, tool: pen.tool === 'ERASER' ? 'BRUSH' : pen.tool})}
+                                           onChange={event => changeColor(event.target.value)}
                                            className="h-8 w-12 cursor-pointer rounded border-0 bg-transparent p-0"/>
                                 </label>
                             </PopoverContent>
@@ -89,7 +106,7 @@ export function DrawingToolbar({
                                     <span className="rounded-full bg-current" style={{width: 4 + pen.size / MAX_SIZE * 16, height: 4 + pen.size / MAX_SIZE * 16}}/>
                                 </Button>
                             </PopoverTrigger>
-                            <PopoverContent className="w-60 p-3">
+                            <PopoverContent collisionPadding={MENU_EDGE_GAP_PX} className={cn(menuClassName, 'w-60')}>
                                 <div className="flex items-center justify-between text-sm font-medium">
                                     <span>Size</span><span>{pen.size}</span>
                                 </div>
@@ -97,7 +114,7 @@ export function DrawingToolbar({
                                         onValueChange={([size]) => onPenChange({...pen, size})}/>
                             </PopoverContent>
                         </Popover>
-                        <Button type="button" variant="ghost" className={buttonClassName()} aria-label="Undo my last stroke" title="Undo my last stroke (Ctrl+Z)"
+                        <Button type="button" variant="ghost" className={buttonClassName()} aria-label="Undo" title="Undo (Ctrl+Z)"
                                 disabled={!state.canDraw || !state.canUndo} onClick={onUndo}>
                             <Undo2 aria-hidden="true"/>
                         </Button>
@@ -109,8 +126,8 @@ export function DrawingToolbar({
                 )}
                 {state.canModerate && (
                     <>
-                        <Button type="button" variant="ghost" className={buttonClassName(inspecting)} aria-label="See who drew something" title="See who drew something"
-                                aria-pressed={inspecting} onClick={() => onInspectingChange(!inspecting)}>
+                        <Button type="button" variant="ghost" className={buttonClassName(pen.tool === 'INSPECT')} aria-label="See who drew something" title="See who drew something"
+                                aria-pressed={pen.tool === 'INSPECT'} onClick={() => onPenChange({...pen, tool: pen.tool === 'INSPECT' ? 'HAND' : 'INSPECT'})}>
                             <UserSearch aria-hidden="true"/>
                         </Button>
                         <Button type="button" variant="ghost" className={cn(buttonClassName(), 'text-red-500')} aria-label="Clear the whole board" title="Clear the whole board"
