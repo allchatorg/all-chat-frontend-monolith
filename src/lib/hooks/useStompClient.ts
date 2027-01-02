@@ -71,6 +71,7 @@ import {getMe} from "@/api/user/userAPI";
 import {setUser} from "@/redux/user/userSlice";
 import {connectTypingTransport} from "@/lib/typingStore";
 import {shareStompConnection} from "@/lib/stompConnection";
+import {applyMessageViews} from "@/lib/messageViewStore";
 
 const WS_URL = process.env.NEXT_PUBLIC_WS_URL || "http://localhost:8080/ws";
 const PUBLIC_TOPIC = ["/topic/public-chat"];
@@ -371,6 +372,10 @@ export function useStompWithRedux(
                             dispatch(removePrivateMessageReaction({reactionRequest: reactionUpdate, reactedByCurrentUser}));
                         }
                         dispatch(updateOpenMessageReactions({reactionRequest: reactionUpdate, reactedByCurrentUser}));
+                        break;
+
+                    case WebSocketMessageType.MESSAGE_VIEWS_UPDATE:
+                        applyMessageViews(data);
                         break;
 
                     case WebSocketMessageType.PRIVATE_NEW_MESSAGE: {

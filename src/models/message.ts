@@ -63,6 +63,8 @@ export interface Message {
     advert?: boolean;
     replyTo?: ReplyInfo | null;
     promotion?: PromotionInfo | null;
+    /** People other than the sender who have seen it. Always 0 in private chats. */
+    viewCount?: number;
 }
 
 const MESSAGE_RESTORE_WINDOW_MS = 24 * 60 * 60 * 1000;

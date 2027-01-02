@@ -7,6 +7,7 @@ import {ReactionButton} from "@/features/chatroom/components/ReactionButton";
 import {useThunk} from "@/lib/hooks/useThunk";
 import {deleteReactionThunk, reactToMessageThunk} from "@/redux/chatRoom/chatRoomThunk";
 import {MessageTimestamp} from "@/features/chatroom/components/MessageTimestamp";
+import {MessageViewCount} from "@/features/chatroom/components/MessageViewCount";
 import {removeAttachmentFromMessage} from "@/api/chatting/chattingAPI";
 import {CountryFlag} from "@/features/chatroom/components/CountryFlag";
 import {UserActionPopup} from "@/features/chatroom/components/UserActionPopup";
@@ -292,34 +293,43 @@ const ChatMessage: React.FC<ChatMessageProps> = ({
                         <div
                             onClick={(e) => e.stopPropagation()}
                             data-message-reaction-block="true"
-                            className={`flex-none items-center justify-end transition-opacity ${menuVisibilityClass}`}>
-                            <MessageMenu
-                                setEditingMessage={handleEditMessage}
-                                onReply={onStartReply}
-                                message={message}
-                                direction="rtl"
-                                userId={currentUserId}
-                                userName={currentUsername}
-                                messageId={message.id}
-                                removeMessage={removeMessage}
-                                updateMessageReaction={updateMessageReaction}
-                                deleted={message.deleted}
-                                role={message.senderRole}
-                                className={"flex-row-reverse"}
-                                disabled={interactionsDisabled && !archivedRoom}
-                                archivedRoom={archivedRoom}
-                                allowReport={allowReport}
-                                allowModView={allowModView}
-                                allowPromote={allowPromote}
-                                deleteOnly={deleteOnly}
-                                emojiPopoverOpen={isReactionPopoverOpen}
-                                onEmojiPopoverOpenChange={handleReactionPopoverOpenChange}
-                                mobileSheet={isMobile}
-                            />
-                            <MessageTimestamp createdAt={message.createdAt} isOwn placement="inline"/>
+                            className="flex flex-none items-center justify-end">
+                            <div className={`items-center transition-opacity ${menuVisibilityClass}`}>
+                                <MessageMenu
+                                    setEditingMessage={handleEditMessage}
+                                    onReply={onStartReply}
+                                    message={message}
+                                    direction="rtl"
+                                    userId={currentUserId}
+                                    userName={currentUsername}
+                                    messageId={message.id}
+                                    removeMessage={removeMessage}
+                                    updateMessageReaction={updateMessageReaction}
+                                    deleted={message.deleted}
+                                    role={message.senderRole}
+                                    className={"flex-row-reverse"}
+                                    disabled={interactionsDisabled && !archivedRoom}
+                                    archivedRoom={archivedRoom}
+                                    allowReport={allowReport}
+                                    allowModView={allowModView}
+                                    allowPromote={allowPromote}
+                                    deleteOnly={deleteOnly}
+                                    emojiPopoverOpen={isReactionPopoverOpen}
+                                    onEmojiPopoverOpenChange={handleReactionPopoverOpenChange}
+                                    mobileSheet={isMobile}
+                                />
+                            </div>
+                            {/* Senders want to know if anyone saw it, so their count shows without hovering:
+                                centered beside the bubble, half a line higher than when the time is above it. */}
+                            <MessageTimestamp createdAt={message.createdAt} isOwn placement="inline"
+                                              timeClassName={`transition-opacity ${menuVisibilityClass}`}>
+                                <div className={`flex transition-transform motion-reduce:transition-none ${isReactionPopoverOpen ? '' : '-translate-y-2 group-hover:translate-y-0 group-focus-within:translate-y-0'}`}>
+                                    <MessageViewCount message={message}/>
+                                </div>
+                            </MessageTimestamp>
                         </div>
                     </div>
-                    <MessageTimestamp createdAt={message.createdAt} isOwn/>
+                    <MessageTimestamp createdAt={message.createdAt} isOwn><MessageViewCount message={message}/></MessageTimestamp>
 
                     <div className="flex max-w-[70%] flex-wrap gap-2 justify-end mt-1" data-message-reaction-block="true">
                         {message.reactions.map(reaction => (
@@ -399,7 +409,7 @@ const ChatMessage: React.FC<ChatMessageProps> = ({
                         onClick={(e) => e.stopPropagation()}
                         data-message-reaction-block="true"
                         className={`flex-none items-center transition-opacity ${menuVisibilityClass}`}>
-                        <MessageTimestamp createdAt={message.createdAt} placement="inline"/>
+                        <MessageTimestamp createdAt={message.createdAt} placement="inline"><MessageViewCount message={message}/></MessageTimestamp>
                         <MessageMenu
                             setEditingMessage={handleEditMessage}
                             onReply={onStartReply}
@@ -422,7 +432,7 @@ const ChatMessage: React.FC<ChatMessageProps> = ({
                             mobileSheet={isMobile}/>
                     </div>
                 </div>
-                <MessageTimestamp createdAt={message.createdAt}/>
+                <MessageTimestamp createdAt={message.createdAt}><MessageViewCount message={message}/></MessageTimestamp>
 
                 <div className="flex max-w-[70%] flex-wrap gap-2 mt-1" data-message-reaction-block="true">
                     {message.reactions.map((reaction) => (

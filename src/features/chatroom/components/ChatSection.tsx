@@ -377,6 +377,7 @@ const ChatSection: React.FC<ChatSectionProps> = ({
                     fetchMessagesLoading={fetchMessagesLoading}
                     handleJumpToPresent={handleJumpToPresent}
                     highlightData={highlightData}
+                    reportViews
                 />
             </RoomDrawing>
         </Card>
